@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Español — Learn Spanish</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Playfair Display', 'serif'],
+            body: ['Outfit', 'sans-serif'],
+          },
+          colors: {
+            siesta: {
+              50:  '#fff8f0',
+              100: '#ffefd6',
+              200: '#ffd9a3',
+              300: '#ffbc66',
+              400: '#ff9933',
+              500: '#f07800',
+              600: '#c45f00',
+              700: '#9a4800',
+              800: '#7a3800',
+              900: '#5c2a00',
+            },
+            terra: {
+              400: '#e05c3a',
+              500: '#c94520',
+              600: '#a83318',
+            },
+            olive: {
+              400: '#8daa4b',
+              500: '#6e8f32',
+              600: '#537023',
+            },
+            ink: '#1a1208',
+            parchment: '#fdf6ec',
+          },
+          keyframes: {
+            fadeUp: { '0%': { opacity:'0', transform:'translateY(14px)' }, '100%': { opacity:'1', transform:'translateY(0)' } },
+            pop: { '0%,100%': { transform:'scale(1)' }, '50%': { transform:'scale(1.1)' } },
+            shake: { '0%,100%': { transform:'translateX(0)' }, '20%,60%': { transform:'translateX(-5px)' }, '40%,80%': { transform:'translateX(5px)' } },
+            slideIn: { '0%': { opacity:'0', transform:'translateX(-10px)' }, '100%': { opacity:'1', transform:'translateX(0)' } },
+            flip: { '0%': { transform:'rotateY(0deg)' }, '100%': { transform:'rotateY(180deg)' } },
+          },
+          animation: {
+            fadeUp: 'fadeUp 0.4s ease both',
+            pop: 'pop 0.3s ease',
+            shake: 'shake 0.4s ease',
+            slideIn: 'slideIn 0.25s ease both',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { font-family: 'Outfit', sans-serif; }
+    .font-display { font-family: 'Playfair Display', serif; }
+
+    body {
+      background-color: #fdf6ec;
+      background-image:
+        radial-gradient(ellipse at 20% 0%, rgba(255,180,60,0.18) 0%, transparent 55%),
+        radial-gradient(ellipse at 80% 100%, rgba(224,92,58,0.12) 0%, transparent 55%);
+      min-height: 100vh;
+    }
+
+    .tab-active {
+      background: linear-gradient(135deg, #c45f00, #f07800);
+      color: white;
+      box-shadow: 0 4px 18px rgba(196,95,0,0.35);
+    }
+    .tab-inactive { background: transparent; color: #9a7050; }
+
+    .card-shadow { box-shadow: 0 2px 12px rgba(90,40,0,0.08), 0 1px 3px rgba(90,40,0,0.06); }
+    .card-shadow-lg { box-shadow: 0 8px 32px rgba(90,40,0,0.12), 0 2px 8px rgba(90,40,0,0.08); }
+
+    .choice-btn { transition: all 0.15s ease; border: 2px solid #e8d5b8; background: #fffaf3; color: #5c3a1a; }
+    .choice-btn:hover:not(.answered) { border-color: #f07800; background: #fff3e0; color: #c45f00; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(240,120,0,0.15); }
+    .correct-ans { background: #f0fdf4 !important; border-color: #6e8f32 !important; color: #537023 !important; }
+    .wrong-ans { background: #fff1f0 !important; border-color: #e05c3a !important; color: #a83318 !important; animation: shake 0.4s ease; }
+
+    .entry-row { animation: slideIn 0.22s ease both; transition: all 0.2s ease; }
+    .entry-row:hover { transform: translateX(4px); box-shadow: 0 4px 16px rgba(90,40,0,0.1); }
+
+    .mode-pill { transition: all 0.2s ease; }
+
+    .flash-card-inner { transition: transform 0.55s cubic-bezier(0.4,0,0.2,1); transform-style: preserve-3d; }
+    .flash-card-inner.flipped { transform: rotateY(180deg); }
+    .flash-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .flash-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: rotateY(180deg); }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-thumb { background: #e8d0b0; border-radius: 99px; }
+
+    input:focus { outline: none; }
+    .streak-pop { animation: pop 0.3s ease; }
+
+    /* Subtle tile pattern */
+    .tile-bg {
+      background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 20 L40 0 L40 40 L0 40 L0 0 Z' fill='none' stroke='%23e8d5b8' stroke-width='0.5' opacity='0.4'/%3E%3C/svg%3E");
+    }
+
+    .cat-pill {
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .cat-pill.active {
+      background: linear-gradient(135deg, #c45f00, #f07800);
+      color: white;
+      border-color: transparent;
+      box-shadow: 0 3px 10px rgba(196,95,0,0.3);
+    }
+
+    .game-tab-active {
+      background: linear-gradient(135deg, #c45f00, #f07800);
+      color: white;
+      box-shadow: 0 4px 16px rgba(196,95,0,0.3);
+    }
+    .game-tab-inactive { background: #fffaf3; color: #9a7050; border: 1.5px solid #e8d5b8; }
+
+    .hint-label {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .flag-emoji { font-size: 1.4rem; line-height: 1; }
+
+    /* Score ring accent */
+    .score-card { border: 1.5px solid #e8d5b8; background: #fffaf3; }
+
+    /* Ornamental separator */
+    .ornament { color: #c89060; font-size: 18px; opacity: 0.6; }
+  </style>
+</head>
+<body class="min-h-screen tile-bg">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-[#fdf6ec]/90 backdrop-blur-md border-b border-[#e8d5b8]">
+    <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="flag-emoji">🇪🇸</span>
+        <div>
+          <h1 class="font-display text-xl font-bold text-[#1a1208] leading-none italic">Español</h1>
+          <p class="text-[10px] text-siesta-600 font-body font-600 tracking-widest uppercase mt-0.5">Learn Spanish</p>
+        </div>
+      </div>
+
+      <div class="flex bg-[#f0e6d3] rounded-full p-1 gap-1">
+        <button id="dict-tab" onclick="setMode('dict')" class="mode-pill tab-active text-sm font-body font-600 px-5 py-2 rounded-full">
+          📖 Dictionary
+        </button>
+        <button id="play-tab" onclick="setMode('play')" class="mode-pill tab-inactive text-sm font-body font-600 px-5 py-2 rounded-full">
+          🎮 Play
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-2xl mx-auto px-4 py-6">
+
+    <!-- ====== DICTIONARY VIEW ====== -->
+    <div id="dict-view">
+
+      <!-- Hero text -->
+      <div class="mb-5">
+        <p class="font-display text-3xl font-bold text-[#1a1208] italic leading-snug">
+          Hola, <span class="text-siesta-600">Hans.</span>
+        </p>
+        <p class="text-sm text-[#7a5030] mt-1 font-body">Cebuano &amp; English → Spanish. Let's go.</p>
+      </div>
+
+      <!-- Search -->
+      <div class="relative mb-4">
+        <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#c89060]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/></svg>
+        <input id="search" type="text" placeholder="Search Spanish, English, or Cebuano…"
+          oninput="renderDict()"
+          class="w-full pl-10 pr-4 py-3 bg-[#fffaf3] border border-[#e8d5b8] rounded-2xl text-sm text-[#1a1208] placeholder-[#c0a07a] card-shadow focus:border-siesta-400 focus:ring-2 focus:ring-siesta-100 transition">
+      </div>
+
+      <!-- Category filters -->
+      <div class="flex gap-2 flex-wrap mb-5">
+        <button class="cat-pill active font-body text-xs font-600 px-4 py-1.5 rounded-full border border-[#e8d5b8] text-[#7a5030]" onclick="setCat('all',this)">All</button>
+        <button class="cat-pill font-body text-xs font-600 px-4 py-1.5 rounded-full border border-[#e8d5b8] text-[#7a5030]" onclick="setCat('greetings',this)">👋 Greetings</button>
+        <button class="cat-pill font-body text-xs font-600 px-4 py-1.5 rounded-full border border-[#e8d5b8] text-[#7a5030]" onclick="setCat('common',this)">🔤 Common</button>
+        <button class="cat-pill font-body text-xs font-600 px-4 py-1.5 rounded-full border border-[#e8d5b8] text-[#7a5030]" onclick="setCat('phrases',this)">💬 Phrases</button>
+        <button class="cat-pill font-body text-xs font-600 px-4 py-1.5 rounded-full border border-[#e8d5b8] text-[#7a5030]" onclick="setCat('food',this)">🍷 Food</button>
+        <button class="cat-pill font-body text-xs font-600 px-4 py-1.5 rounded-full border border-[#e8d5b8] text-[#7a5030]" onclick="setCat('travel',this)">✈️ Travel</button>
+        <button class="cat-pill font-body text-xs font-600 px-4 py-1.5 rounded-full border border-[#e8d5b8] text-[#7a5030]" onclick="setCat('numbers',this)">🔢 Numbers</button>
+      </div>
+
+      <!-- Entries -->
+      <div id="dict-list" class="space-y-2"></div>
+    </div>
+
+    <!-- ====== PLAY VIEW ====== -->
+    <div id="play-view" class="hidden">
+
+      <!-- Game sub-tabs -->
+      <div class="flex gap-3 mb-5">
+        <button id="quiz-tab" onclick="setGame('quiz',this)" class="game-tab flex-1 py-3 rounded-2xl font-body font-700 text-sm game-tab-active transition">
+          🧠 Quiz
+        </button>
+        <button id="flash-tab" onclick="setGame('flash',this)" class="game-tab flex-1 py-3 rounded-2xl font-body font-700 text-sm game-tab-inactive transition">
+          🃏 Flashcards
+        </button>
+      </div>
+
+      <!-- QUIZ PANEL -->
+      <div id="quiz-panel">
+
+        <div class="grid grid-cols-3 gap-3 mb-5">
+          <div class="score-card rounded-2xl p-3 text-center card-shadow">
+            <div id="sc-correct" class="font-display text-2xl font-bold text-olive-600">0</div>
+            <div class="hint-label text-[#9a7050] mt-0.5">correct</div>
+          </div>
+          <div class="score-card rounded-2xl p-3 text-center card-shadow">
+            <div id="sc-streak" class="font-display text-2xl font-bold text-siesta-500">0</div>
+            <div class="hint-label text-[#9a7050] mt-0.5">streak 🔥</div>
+          </div>
+          <div class="score-card rounded-2xl p-3 text-center card-shadow">
+            <div id="sc-total" class="font-display text-2xl font-bold text-[#5c3a1a]">0</div>
+            <div class="hint-label text-[#9a7050] mt-0.5">total</div>
+          </div>
+        </div>
+
+        <div class="bg-[#fffaf3] rounded-3xl border border-[#e8d5b8] card-shadow-lg p-6 mb-4">
+          <p id="quiz-sub" class="hint-label text-siesta-500 text-center mb-3"></p>
+          <p id="quiz-q" class="font-display text-3xl font-bold italic text-[#1a1208] text-center mb-6 leading-tight"></p>
+          <div id="quiz-choices" class="grid grid-cols-2 gap-3"></div>
+          <div id="quiz-fb" class="text-center mt-4 text-sm font-body font-600 min-h-[20px]"></div>
+        </div>
+
+        <button id="next-btn" onclick="nextQuiz()" class="hidden w-full py-3.5 font-body font-700 rounded-2xl transition text-sm text-white" style="background: linear-gradient(135deg, #c45f00, #f07800); box-shadow: 0 4px 16px rgba(196,95,0,0.3);">
+          Siguiente → Next question
+        </button>
+      </div>
+
+      <!-- FLASH PANEL -->
+      <div id="flash-panel" class="hidden">
+
+        <div class="grid grid-cols-3 gap-3 mb-5">
+          <div class="rounded-2xl p-3 text-center card-shadow border border-[#c8e6c9] bg-[#f9fdf6]">
+            <div id="fl-knew" class="font-display text-2xl font-bold text-olive-600">0</div>
+            <div class="hint-label text-[#537023] mt-0.5">knew it ✓</div>
+          </div>
+          <div class="rounded-2xl p-3 text-center card-shadow border border-[#ffd5cc] bg-[#fff8f6]">
+            <div id="fl-missed" class="font-display text-2xl font-bold text-terra-500">0</div>
+            <div class="hint-label text-[#a83318] mt-0.5">missed ✗</div>
+          </div>
+          <div class="score-card rounded-2xl p-3 text-center card-shadow">
+            <div id="fl-left" class="font-display text-2xl font-bold text-[#5c3a1a]">0</div>
+            <div class="hint-label text-[#9a7050] mt-0.5">remaining</div>
+          </div>
+        </div>
+
+        <!-- Flip card -->
+        <div style="perspective:1200px" class="mb-4">
+          <div id="flash-card-inner" class="flash-card-inner relative w-full" style="height:230px">
+            <!-- Front -->
+            <div class="flash-face absolute inset-0 rounded-3xl flex flex-col items-center justify-center cursor-pointer p-6 card-shadow-lg"
+              style="background: linear-gradient(135deg, #c45f00 0%, #f07800 60%, #ffbc66 100%);"
+              onclick="revealFlash()">
+              <p id="fl-word" class="font-display text-4xl font-bold italic text-white text-center leading-tight drop-shadow-sm"></p>
+              <p id="fl-dir" class="text-siesta-100 hint-label mt-4"></p>
+              <div class="absolute bottom-5 flex items-center gap-1.5 text-siesta-200 text-xs font-body">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                tap to flip
+              </div>
+            </div>
+            <!-- Back -->
+            <div class="flash-back absolute inset-0 bg-[#fffaf3] border-2 border-siesta-200 rounded-3xl flex flex-col items-center justify-center p-6 card-shadow-lg">
+              <p class="hint-label text-siesta-500 mb-3">Answer</p>
+              <p id="fl-answer" class="font-display text-3xl font-bold italic text-[#1a1208] text-center leading-tight"></p>
+              <p id="fl-answer-sub" class="text-sm text-[#9a7050] mt-2 font-body text-center"></p>
+            </div>
+          </div>
+        </div>
+
+        <div id="flash-actions" class="hidden grid grid-cols-2 gap-3 mb-3">
+          <button onclick="flashScore(false)" class="py-3.5 rounded-2xl border-2 border-[#ffd5cc] text-terra-500 font-body font-700 text-sm hover:bg-[#fff1ee] transition">
+            ✗ Missed it
+          </button>
+          <button onclick="flashScore(true)" class="py-3.5 rounded-2xl border-2 border-[#c8e6c9] text-olive-600 font-body font-700 text-sm hover:bg-[#f0fdf4] transition">
+            ✓ Knew it!
+          </button>
+        </div>
+        <p id="flash-hint" class="text-center text-xs text-[#c0a07a] font-body">Flip the card first, then mark your answer</p>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+  // =====================================================================
+  // DICTIONARY — Spanish | English | Cebuano
+  // =====================================================================
+  const dict = [
+    // GREETINGS
+    {esp:"Hola",eng:"Hello / Hi",ceb:"Kumusta",cat:"greetings"},
+    {esp:"Buenos días",eng:"Good morning",ceb:"Maayong buntag",cat:"greetings"},
+    {esp:"Buenas tardes",eng:"Good afternoon",ceb:"Maayong hapon",cat:"greetings"},
+    {esp:"Buenas noches",eng:"Good evening / Good night",ceb:"Maayong gabii",cat:"greetings"},
+    {esp:"¿Cómo estás?",eng:"How are you? (informal)",ceb:"Kumusta ka?",cat:"greetings"},
+    {esp:"¿Cómo está usted?",eng:"How are you? (formal)",ceb:"Kumusta ka? (pormal)",cat:"greetings"},
+    {esp:"Estoy bien",eng:"I am fine",ceb:"Maayo ra ko",cat:"greetings"},
+    {esp:"Gracias",eng:"Thank you",ceb:"Salamat",cat:"greetings"},
+    {esp:"Muchas gracias",eng:"Thank you very much",ceb:"Salamat kaayo",cat:"greetings"},
+    {esp:"De nada",eng:"You're welcome",ceb:"Walay sapayan",cat:"greetings"},
+    {esp:"Por favor",eng:"Please",ceb:"Palihug",cat:"greetings"},
+    {esp:"Perdón / Disculpe",eng:"Sorry / Excuse me",ceb:"Pasayloa ko",cat:"greetings"},
+    {esp:"Adiós",eng:"Goodbye",ceb:"Amping / Bayay",cat:"greetings"},
+    {esp:"Hasta luego",eng:"See you later",ceb:"Hangtud sa sunod",cat:"greetings"},
+    {esp:"Mucho gusto",eng:"Nice to meet you",ceb:"Nalipay ko nga nahibalag ka",cat:"greetings"},
+    {esp:"¿Qué tal?",eng:"What's up? / How's it going?",ceb:"Unsa'y balita?",cat:"greetings"},
+    {esp:"Bienvenido",eng:"Welcome",ceb:"Maayong pag-abot",cat:"greetings"},
+    {esp:"Hasta mañana",eng:"See you tomorrow",ceb:"Hangtud bukas",cat:"greetings"},
+
+    // COMMON WORDS
+    {esp:"Sí",eng:"Yes",ceb:"Oo",cat:"common"},
+    {esp:"No",eng:"No",ceb:"Dili",cat:"common"},
+    {esp:"Yo",eng:"I / Me",ceb:"Ako",cat:"common"},
+    {esp:"Tú / Usted",eng:"You",ceb:"Ikaw",cat:"common"},
+    {esp:"Él / Ella",eng:"He / She",ceb:"Siya",cat:"common"},
+    {esp:"Nosotros",eng:"We",ceb:"Kita / Kami",cat:"common"},
+    {esp:"Ellos / Ellas",eng:"They",ceb:"Sila",cat:"common"},
+    {esp:"¿Qué?",eng:"What?",ceb:"Unsa?",cat:"common"},
+    {esp:"¿Quién?",eng:"Who?",ceb:"Kinsa?",cat:"common"},
+    {esp:"¿Dónde?",eng:"Where?",ceb:"Asa?",cat:"common"},
+    {esp:"¿Cuándo?",eng:"When?",ceb:"Kanus-a?",cat:"common"},
+    {esp:"¿Por qué?",eng:"Why?",ceb:"Ngano?",cat:"common"},
+    {esp:"¿Cómo?",eng:"How?",ceb:"Unsaon?",cat:"common"},
+    {esp:"Bueno / Buena",eng:"Good",ceb:"Maayo",cat:"common"},
+    {esp:"Malo / Mala",eng:"Bad",ceb:"Daotan",cat:"common"},
+    {esp:"Grande",eng:"Big / Large",ceb:"Dako",cat:"common"},
+    {esp:"Pequeño",eng:"Small",ceb:"Gamay",cat:"common"},
+    {esp:"Mucho / Muchos",eng:"Many / A lot",ceb:"Daghan",cat:"common"},
+    {esp:"Poco",eng:"A little / Few",ceb:"Dyotay",cat:"common"},
+    {esp:"Rápido",eng:"Fast / Quick",ceb:"Paspas",cat:"common"},
+    {esp:"Lento",eng:"Slow",ceb:"Hinay",cat:"common"},
+    {esp:"Caliente",eng:"Hot",ceb:"Init",cat:"common"},
+    {esp:"Frío",eng:"Cold",ceb:"Bugnaw",cat:"common"},
+    {esp:"Nuevo",eng:"New",ceb:"Bag-o",cat:"common"},
+    {esp:"Viejo",eng:"Old",ceb:"Daan",cat:"common"},
+    {esp:"Rojo",eng:"Red",ceb:"Pula",cat:"common"},
+    {esp:"Blanco",eng:"White",ceb:"Puti",cat:"common"},
+    {esp:"Negro",eng:"Black",ceb:"Itom",cat:"common"},
+    {esp:"Verde",eng:"Green",ceb:"Berde",cat:"common"},
+    {esp:"Azul",eng:"Blue",ceb:"Asul",cat:"common"},
+    {esp:"Amarillo",eng:"Yellow",ceb:"Dalag",cat:"common"},
+    {esp:"Agua",eng:"Water",ceb:"Tubig",cat:"common"},
+    {esp:"Casa",eng:"House / Home",ceb:"Balay",cat:"common"},
+    {esp:"Persona / Gente",eng:"Person / People",ceb:"Tawo",cat:"common"},
+    {esp:"Amor",eng:"Love",ceb:"Gugma",cat:"common"},
+    {esp:"Dinero",eng:"Money",ceb:"Kwarta",cat:"common"},
+    {esp:"Trabajo",eng:"Work / Job",ceb:"Trabaho",cat:"common"},
+    {esp:"Familia",eng:"Family",ceb:"Pamilya",cat:"common"},
+    {esp:"Padre",eng:"Father",ceb:"Amahan",cat:"common"},
+    {esp:"Madre",eng:"Mother",ceb:"Inahan",cat:"common"},
+    {esp:"Hijo / Hija",eng:"Son / Daughter",ceb:"Anak",cat:"common"},
+    {esp:"Hermano / Hermana",eng:"Brother / Sister",ceb:"Igsoon",cat:"common"},
+    {esp:"Amigo / Amiga",eng:"Friend",ceb:"Higala",cat:"common"},
+    {esp:"Esposo / Esposa",eng:"Husband / Wife",ceb:"Bana / Asawa",cat:"common"},
+    {esp:"Médico / Doctor",eng:"Doctor",ceb:"Doktor",cat:"common"},
+    {esp:"Mar",eng:"Sea / Ocean",ceb:"Dagat",cat:"common"},
+    {esp:"Cielo",eng:"Sky",ceb:"Langit",cat:"common"},
+    {esp:"Sol",eng:"Sun",ceb:"Adlaw",cat:"common"},
+    {esp:"Día",eng:"Day",ceb:"Adlaw",cat:"common"},
+    {esp:"Noche",eng:"Night",ceb:"Gabii",cat:"common"},
+    {esp:"Año",eng:"Year",ceb:"Tuig",cat:"common"},
+    {esp:"Libro",eng:"Book",ceb:"Libro",cat:"common"},
+    {esp:"Coche / Carro",eng:"Car",ceb:"Awto",cat:"common"},
+    {esp:"Tiempo",eng:"Time / Weather",ceb:"Panahon",cat:"common"},
+    {esp:"Bonito / Hermoso",eng:"Beautiful / Nice",ceb:"Nindot",cat:"common"},
+    {esp:"Delicioso",eng:"Delicious",ceb:"Lami",cat:"common"},
+
+    // PHRASES
+    {esp:"¿Cómo te llamas?",eng:"What is your name?",ceb:"Unsa imong ngalan?",cat:"phrases"},
+    {esp:"Me llamo...",eng:"My name is...",ceb:"Ang akong ngalan si...",cat:"phrases"},
+    {esp:"Soy de Filipinas",eng:"I'm from the Philippines",ceb:"Taga-Pilipinas ko",cat:"phrases"},
+    {esp:"Tengo hambre",eng:"I'm hungry",ceb:"Gigutom ko",cat:"phrases"},
+    {esp:"Tengo sed",eng:"I'm thirsty",ceb:"Giuhaw ko",cat:"phrases"},
+    {esp:"¿Cuánto cuesta?",eng:"How much does it cost?",ceb:"Tagpila ni?",cat:"phrases"},
+    {esp:"No entiendo",eng:"I don't understand",ceb:"Wala ko kasabot",cat:"phrases"},
+    {esp:"No sé",eng:"I don't know",ceb:"Dili ko kabalo",cat:"phrases"},
+    {esp:"¿Hablas inglés?",eng:"Do you speak English?",ceb:"Makasulti ka ug Ingles?",cat:"phrases"},
+    {esp:"Habla más despacio",eng:"Speak more slowly",ceb:"Hinay-hinay lang",cat:"phrases"},
+    {esp:"¿Puede repetir?",eng:"Can you repeat that?",ceb:"Usba ang imong sulti",cat:"phrases"},
+    {esp:"¿Dónde está el baño?",eng:"Where is the restroom?",ceb:"Asa ang CR / banyo?",cat:"phrases"},
+    {esp:"Te quiero / Te amo",eng:"I love you",ceb:"Gihigugma ko ikaw",cat:"phrases"},
+    {esp:"Te echo de menos",eng:"I miss you",ceb:"Mingaw ko nimo",cat:"phrases"},
+    {esp:"¡Vamos a comer!",eng:"Let's eat!",ceb:"Mangaon ta!",cat:"phrases"},
+    {esp:"¡Ayuda!",eng:"Help!",ceb:"Tabang!",cat:"phrases"},
+    {esp:"¡Espera!",eng:"Wait!",ceb:"Hulat lang!",cat:"phrases"},
+    {esp:"¡Vamos!",eng:"Let's go! / Come on!",ceb:"Dali na!",cat:"phrases"},
+    {esp:"Estoy cansado/a",eng:"I'm tired",ceb:"Gikapoy na ko",cat:"phrases"},
+    {esp:"Estoy enfermo/a",eng:"I am sick",ceb:"Masakiton ko",cat:"phrases"},
+    {esp:"¿Qué hora es?",eng:"What time is it?",ceb:"Unsay oras na?",cat:"phrases"},
+    {esp:"No se preocupe",eng:"Don't worry",ceb:"Ayaw kabalaka",cat:"phrases"},
+    {esp:"Está bien",eng:"It's okay / That's fine",ceb:"Sige lang",cat:"phrases"},
+    {esp:"Lo siento",eng:"I'm sorry",ceb:"Pasayloa ko",cat:"phrases"},
+    {esp:"¿Adónde vas?",eng:"Where are you going?",ceb:"Asa ka padulong?",cat:"phrases"},
+    {esp:"¿Cuántos años tienes?",eng:"How old are you?",ceb:"Pila ang imong edad?",cat:"phrases"},
+    {esp:"Vivo en Barcelona",eng:"I live in Barcelona",ceb:"Nagpuyo ko sa Barcelona",cat:"phrases"},
+    {esp:"Quiero aprender español",eng:"I want to learn Spanish",ceb:"Gusto kong makat-on ug Espanyol",cat:"phrases"},
+
+    // FOOD & DRINK
+    {esp:"Paella",eng:"Spanish rice dish",ceb:"Paella (arroz nga Espanyol)",cat:"food"},
+    {esp:"Jamón",eng:"Spanish ham / cured ham",ceb:"Ham (Espanyol)",cat:"food"},
+    {esp:"Tortilla española",eng:"Spanish omelette with potato",ceb:"Omelette nga Espanyol",cat:"food"},
+    {esp:"Gazpacho",eng:"Cold tomato soup",ceb:"Mabugnaw nga sopas nga kamatis",cat:"food"},
+    {esp:"Tapas",eng:"Small appetizer dishes",ceb:"Gagmayng pagkaon",cat:"food"},
+    {esp:"Churros",eng:"Fried dough pastry",ceb:"Pritong masa",cat:"food"},
+    {esp:"Bocadillo",eng:"Spanish sandwich",ceb:"Sandwich (Espanyol)",cat:"food"},
+    {esp:"Sangría",eng:"Spanish red wine drink",ceb:"Inumon nga vino",cat:"food"},
+    {esp:"Vino",eng:"Wine",ceb:"Vino",cat:"food"},
+    {esp:"Cerveza",eng:"Beer",ceb:"Serbesa",cat:"food"},
+    {esp:"Café",eng:"Coffee",ceb:"Kape",cat:"food"},
+    {esp:"Leche",eng:"Milk",ceb:"Gatas",cat:"food"},
+    {esp:"Agua mineral",eng:"Mineral water",ceb:"Tubig nga mineral",cat:"food"},
+    {esp:"Pan",eng:"Bread",ceb:"Tinapay",cat:"food"},
+    {esp:"Arroz",eng:"Rice",ceb:"Kan-on / Bugas",cat:"food"},
+    {esp:"Pollo",eng:"Chicken",ceb:"Manok",cat:"food"},
+    {esp:"Cerdo",eng:"Pork / Pig",ceb:"Baboy",cat:"food"},
+    {esp:"Pescado",eng:"Fish",ceb:"Isda",cat:"food"},
+    {esp:"Carne",eng:"Meat / Beef",ceb:"Karne",cat:"food"},
+    {esp:"Verduras",eng:"Vegetables",ceb:"Utanon",cat:"food"},
+    {esp:"Fruta",eng:"Fruit",ceb:"Prutas",cat:"food"},
+    {esp:"Mango",eng:"Mango",ceb:"Mangga",cat:"food"},
+    {esp:"Delicioso / Rico",eng:"Delicious",ceb:"Lami kaayo",cat:"food"},
+    {esp:"Estoy lleno/a",eng:"I'm full",ceb:"Busog na ko",cat:"food"},
+    {esp:"La cuenta, por favor",eng:"The bill, please",ceb:"Ang bayad, palihug",cat:"food"},
+    {esp:"¿Tiene mesa?",eng:"Do you have a table?",ceb:"Naa ba'y lamesa?",cat:"food"},
+    {esp:"Menú del día",eng:"Daily set menu",ceb:"Menu sa adlaw",cat:"food"},
+    {esp:"Postre",eng:"Dessert",ceb:"Merienda / Dessert",cat:"food"},
+    {esp:"Crema catalana",eng:"Catalan custard dessert",ceb:"Katalan nga custard",cat:"food"},
+    {esp:"Croquetas",eng:"Fried croquettes",ceb:"Mga croquette",cat:"food"},
+
+    // TRAVEL
+    {esp:"El aeropuerto",eng:"The airport",ceb:"Ang eroplano-dapit",cat:"travel"},
+    {esp:"La estación de tren",eng:"The train station",ceb:"Ang istasyon sa tren",cat:"travel"},
+    {esp:"El metro",eng:"The subway / metro",ceb:"Ang metro",cat:"travel"},
+    {esp:"El taxi",eng:"The taxi",ceb:"Ang taxi",cat:"travel"},
+    {esp:"El hotel",eng:"The hotel",ceb:"Ang hotel",cat:"travel"},
+    {esp:"La playa",eng:"The beach",ceb:"Ang baybay / dalampasigan",cat:"travel"},
+    {esp:"El museo",eng:"The museum",ceb:"Ang museo",cat:"travel"},
+    {esp:"La iglesia",eng:"The church",ceb:"Ang simbahan",cat:"travel"},
+    {esp:"El mercado",eng:"The market",ceb:"Ang merkado",cat:"travel"},
+    {esp:"La tienda",eng:"The store / shop",ceb:"Ang tindahan",cat:"travel"},
+    {esp:"La farmacia",eng:"The pharmacy",ceb:"Ang parmasyia",cat:"travel"},
+    {esp:"El hospital",eng:"The hospital",ceb:"Ang ospital",cat:"travel"},
+    {esp:"¿Dónde está...?",eng:"Where is...?",ceb:"Asa ang...?",cat:"travel"},
+    {esp:"A la derecha",eng:"To the right",ceb:"Sa tuo",cat:"travel"},
+    {esp:"A la izquierda",eng:"To the left",ceb:"Sa wala",cat:"travel"},
+    {esp:"Recto / Todo recto",eng:"Straight ahead",ceb:"Diretso lang",cat:"travel"},
+    {esp:"Cerca",eng:"Near / Close",ceb:"Duol",cat:"travel"},
+    {esp:"Lejos",eng:"Far",ceb:"Layo",cat:"travel"},
+    {esp:"El billete",eng:"The ticket",ceb:"Ang tiket",cat:"travel"},
+    {esp:"¿Cuánto tarda?",eng:"How long does it take?",ceb:"Pila ka oras?",cat:"travel"},
+    {esp:"Quiero ir a...",eng:"I want to go to...",ceb:"Gusto ko moadto sa...",cat:"travel"},
+    {esp:"Una habitación, por favor",eng:"A room, please",ceb:"Usa ka kwarto, palihug",cat:"travel"},
+    {esp:"La llave",eng:"The key",ceb:"Ang yawi",cat:"travel"},
+    {esp:"El pasaporte",eng:"The passport",ceb:"Ang pasaporte",cat:"travel"},
+    {esp:"El visado",eng:"The visa",ceb:"Ang visa",cat:"travel"},
+    {esp:"Embarque",eng:"Boarding / Check-in",ceb:"Boarding",cat:"travel"},
+    {esp:"La maleta",eng:"The suitcase",ceb:"Ang maleta",cat:"travel"},
+    {esp:"Nómada digital",eng:"Digital nomad",ceb:"Digital nomad",cat:"travel"},
+
+    // NUMBERS
+    {esp:"Uno",eng:"One",ceb:"Usa",cat:"numbers"},
+    {esp:"Dos",eng:"Two",ceb:"Duha",cat:"numbers"},
+    {esp:"Tres",eng:"Three",ceb:"Tulo",cat:"numbers"},
+    {esp:"Cuatro",eng:"Four",ceb:"Upat",cat:"numbers"},
+    {esp:"Cinco",eng:"Five",ceb:"Lima",cat:"numbers"},
+    {esp:"Seis",eng:"Six",ceb:"Unom",cat:"numbers"},
+    {esp:"Siete",eng:"Seven",ceb:"Pito",cat:"numbers"},
+    {esp:"Ocho",eng:"Eight",ceb:"Walo",cat:"numbers"},
+    {esp:"Nueve",eng:"Nine",ceb:"Siyam",cat:"numbers"},
+    {esp:"Diez",eng:"Ten",ceb:"Napulo",cat:"numbers"},
+    {esp:"Veinte",eng:"Twenty",ceb:"Kawhaan",cat:"numbers"},
+    {esp:"Cincuenta",eng:"Fifty",ceb:"Kalim-an",cat:"numbers"},
+    {esp:"Cien",eng:"One hundred",ceb:"Usa ka gatos",cat:"numbers"},
+    {esp:"Mil",eng:"One thousand",ceb:"Usa ka libo",cat:"numbers"},
+    {esp:"Un millón",eng:"One million",ceb:"Usa ka milyon",cat:"numbers"},
+    {esp:"Primero",eng:"First",ceb:"Una",cat:"numbers"},
+    {esp:"Segundo",eng:"Second",ceb:"Ikaduha",cat:"numbers"},
+    {esp:"Tercero",eng:"Third",ceb:"Ikatulo",cat:"numbers"},
+    {esp:"Lunes",eng:"Monday",ceb:"Lunes",cat:"numbers"},
+    {esp:"Martes",eng:"Tuesday",ceb:"Martes",cat:"numbers"},
+    {esp:"Miércoles",eng:"Wednesday",ceb:"Miyerkules",cat:"numbers"},
+    {esp:"Jueves",eng:"Thursday",ceb:"Huwebes",cat:"numbers"},
+    {esp:"Viernes",eng:"Friday",ceb:"Biyernes",cat:"numbers"},
+    {esp:"Sábado",eng:"Saturday",ceb:"Sabado",cat:"numbers"},
+    {esp:"Domingo",eng:"Sunday",ceb:"Domingo",cat:"numbers"},
+  ];
+
+  const catColors = {
+    greetings: 'bg-sky-50 text-sky-600 border-sky-100',
+    common:    'bg-violet-50 text-violet-600 border-violet-100',
+    phrases:   'bg-amber-50 text-amber-700 border-amber-100',
+    food:      'bg-rose-50 text-rose-600 border-rose-100',
+    travel:    'bg-teal-50 text-teal-600 border-teal-100',
+    numbers:   'bg-indigo-50 text-indigo-600 border-indigo-100',
+  };
+
+  let activeCat = 'all';
+
+  function setCat(cat, btn) {
+    activeCat = cat;
+    document.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderDict();
+  }
+
+  function renderDict() {
+    const q = document.getElementById('search').value.toLowerCase();
+    let items = dict;
+    if (activeCat !== 'all') items = items.filter(d => d.cat === activeCat);
+    if (q) items = items.filter(d =>
+      d.esp.toLowerCase().includes(q) ||
+      d.eng.toLowerCase().includes(q) ||
+      d.ceb.toLowerCase().includes(q)
+    );
+    const el = document.getElementById('dict-list');
+    if (!items.length) {
+      el.innerHTML = '<div class="text-center text-[#c0a07a] py-12 font-body">Nada encontrado 🔍</div>';
+      return;
+    }
+    el.innerHTML = items.map((d, i) => {
+      const col = catColors[d.cat] || 'bg-gray-50 text-gray-500 border-gray-100';
+      return `<div class="entry-row bg-[#fffaf3] rounded-2xl border border-[#e8d5b8] card-shadow px-4 py-3.5 hover:card-shadow-lg transition-all duration-200 cursor-default" style="animation-delay:${i*0.025}s">
+        <div class="flex justify-between items-start">
+          <div class="flex-1">
+            <div class="font-display font-bold italic text-siesta-600 text-lg leading-snug">${d.esp}</div>
+            <div class="text-[#1a1208] font-body text-sm font-500 mt-0.5">${d.eng}</div>
+            <div class="text-[#9a7050] font-body text-xs mt-0.5">🇵🇭 <span class="italic">${d.ceb}</span></div>
+          </div>
+          <span class="text-xs font-body font-600 px-2.5 py-1 rounded-full border ${col} ml-3 mt-0.5 whitespace-nowrap">${d.cat}</span>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function setMode(m) {
+    const isDict = m === 'dict';
+    document.getElementById('dict-view').classList.toggle('hidden', !isDict);
+    document.getElementById('play-view').classList.toggle('hidden', isDict);
+    document.getElementById('dict-tab').className = 'mode-pill text-sm font-body font-600 px-5 py-2 rounded-full transition ' + (isDict ? 'tab-active' : 'tab-inactive');
+    document.getElementById('play-tab').className = 'mode-pill text-sm font-body font-600 px-5 py-2 rounded-full transition ' + (!isDict ? 'tab-active' : 'tab-inactive');
+    if (!isDict) initQuiz();
+  }
+
+  // =====================================================================
+  // QUIZ
+  // =====================================================================
+  let quizCorrect=0, quizStreak=0, quizTotal=0, quizAnswered=false;
+
+  function shuffle(a) { return [...a].sort(()=>Math.random()-0.5); }
+
+  function initQuiz() { nextQuiz(); }
+
+  function nextQuiz() {
+    quizAnswered = false;
+    const fb = document.getElementById('quiz-fb');
+    fb.textContent = '';
+    fb.className = 'text-center mt-4 text-sm font-body font-600 min-h-[20px]';
+    document.getElementById('next-btn').classList.add('hidden');
+
+    const pool = shuffle(dict);
+    const current = pool[0];
+
+    // Quiz directions: 0=esp→eng, 1=eng→esp, 2=ceb→esp, 3=esp→ceb
+    const dir = Math.floor(Math.random() * 4);
+    let question, answer, subLabel;
+
+    if (dir === 0) {
+      question = current.esp; answer = current.eng;
+      subLabel = 'What does this mean in English?';
+    } else if (dir === 1) {
+      question = current.eng; answer = current.esp;
+      subLabel = 'How do you say this in Spanish?';
+    } else if (dir === 2) {
+      question = current.ceb; answer = current.esp;
+      subLabel = 'Unsaon pag-ingon sa Espanyol? (Cebuano → Spanish)';
+    } else {
+      question = current.esp; answer = current.ceb;
+      subLabel = 'Unsay kahulogan? (Spanish → Cebuano)';
+    }
+
+    document.getElementById('quiz-q').textContent = question;
+    document.getElementById('quiz-sub').textContent = subLabel;
+
+    const wrongs = shuffle(pool.slice(1)).slice(0, 3).map(d => {
+      if (dir === 0) return d.eng;
+      if (dir === 1) return d.esp;
+      if (dir === 2) return d.esp;
+      return d.ceb;
+    });
+
+    const choices = shuffle([answer, ...wrongs]);
+    document.getElementById('quiz-choices').innerHTML = choices.map(c =>
+      `<button class="choice-btn font-body font-600 text-sm py-3 px-3 rounded-2xl text-center transition" onclick="checkAnswer(this,'${c.replace(/'/g,"\\'").replace(/"/g,"&quot;")}','${answer.replace(/'/g,"\\'").replace(/"/g,"&quot;")}')">${c}</button>`
+    ).join('');
+  }
+
+  function checkAnswer(btn, chosen, correct) {
+    if (quizAnswered) return;
+    quizAnswered = true;
+    quizTotal++;
+    document.getElementById('sc-total').textContent = quizTotal;
+    document.querySelectorAll('.choice-btn').forEach(b => b.classList.add('answered'));
+
+    if (chosen === correct) {
+      btn.classList.add('correct-ans');
+      quizCorrect++;
+      quizStreak++;
+      const fb = document.getElementById('quiz-fb');
+      fb.textContent = ['¡Correcto! ✓','¡Exacto! ✓','¡Muy bien! ✓','Tama! ✓'][Math.floor(Math.random()*4)];
+      fb.classList.add('text-olive-600');
+    } else {
+      btn.classList.add('wrong-ans');
+      quizStreak = 0;
+      const fb = document.getElementById('quiz-fb');
+      fb.textContent = 'Incorrecto ✗ — Answer: ' + correct;
+      fb.classList.add('text-terra-500');
+      document.querySelectorAll('.choice-btn').forEach(b => {
+        if (b.textContent.trim() === correct) b.classList.add('correct-ans');
+      });
+    }
+
+    document.getElementById('sc-correct').textContent = quizCorrect;
+    const s = document.getElementById('sc-streak');
+    s.textContent = quizStreak;
+    if (quizStreak > 0) { s.classList.add('streak-pop'); setTimeout(()=>s.classList.remove('streak-pop'),300); }
+    document.getElementById('next-btn').classList.remove('hidden');
+  }
+
+  // =====================================================================
+  // FLASHCARDS
+  // =====================================================================
+  let flashDeck=[], flashIdx=0, flKnew=0, flMissed=0, flashRevealed=false, flashDir=0;
+
+  function setGame(g, btn) {
+    document.querySelectorAll('.game-tab').forEach(b => {
+      b.className = b.className.replace('game-tab-active','game-tab-inactive');
+    });
+    btn.className = btn.className.replace('game-tab-inactive','game-tab-active');
+    document.getElementById('quiz-panel').classList.toggle('hidden', g !== 'quiz');
+    document.getElementById('flash-panel').classList.toggle('hidden', g !== 'flash');
+    if (g === 'flash') initFlash();
+    if (g === 'quiz') initQuiz();
+  }
+
+  function initFlash() {
+    flashDeck = shuffle(dict);
+    flashIdx=0; flKnew=0; flMissed=0;
+    updateFlashScores();
+    showFlashCard();
+  }
+
+  function showFlashCard() {
+    if (flashIdx >= flashDeck.length) {
+      document.getElementById('fl-word').textContent = '¡Terminado!';
+      document.getElementById('fl-dir').textContent = `${flKnew} knew · ${flMissed} missed`;
+      document.getElementById('flash-actions').classList.add('hidden');
+      document.getElementById('flash-hint').textContent = 'All cards done. Great work!';
+      return;
+    }
+    flashRevealed = false;
+    flashDir = Math.floor(Math.random() * 3);
+    const card = flashDeck[flashIdx];
+
+    let front, back, backSub, dirLabel;
+    if (flashDir === 0) {
+      front = card.esp; back = card.eng; backSub = '🇵🇭 ' + card.ceb;
+      dirLabel = 'Spanish → English + Cebuano';
+    } else if (flashDir === 1) {
+      front = card.eng; back = card.esp; backSub = '🇵🇭 ' + card.ceb;
+      dirLabel = 'English → Spanish';
+    } else {
+      front = card.ceb; back = card.esp; backSub = '🇬🇧 ' + card.eng;
+      dirLabel = 'Cebuano → Spanish';
+    }
+
+    document.getElementById('fl-word').textContent = front;
+    document.getElementById('fl-dir').textContent = dirLabel;
+    document.getElementById('fl-answer').textContent = back;
+    document.getElementById('fl-answer-sub').textContent = backSub;
+    document.getElementById('flash-card-inner').classList.remove('flipped');
+    document.getElementById('flash-actions').classList.add('hidden');
+    document.getElementById('flash-hint').classList.remove('hidden');
+    updateFlashScores();
+  }
+
+  function revealFlash() {
+    if (flashRevealed) return;
+    flashRevealed = true;
+    document.getElementById('flash-card-inner').classList.add('flipped');
+    document.getElementById('flash-actions').classList.remove('hidden');
+    document.getElementById('flash-hint').classList.add('hidden');
+  }
+
+  function flashScore(knew) {
+    if (knew) flKnew++; else flMissed++;
+    flashIdx++;
+    showFlashCard();
+  }
+
+  function updateFlashScores() {
+    document.getElementById('fl-knew').textContent = flKnew;
+    document.getElementById('fl-missed').textContent = flMissed;
+    document.getElementById('fl-left').textContent = Math.max(0, flashDeck.length - flashIdx);
+  }
+
+  renderDict();
+  </script>
+</body>
+</html>
